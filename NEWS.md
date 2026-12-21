@@ -1,3 +1,33 @@
+## Version 0.4.0 - 2026-12-21
+
+- Vivado 2026.2: its kernel's event queue grew, which moved the field nvcx
+  reads for the time of the next event, so cores hung or ran late. nvcx now
+  finds the field in the kernel's own code (`ISIMK::ListQ`'s constructor)
+  and refuses a kernel whose layout it does not recognize. 2023.2 through
+  2026.2 are tested (`make test-all`).
+- A core's `$stop` is reported (an NVC error, "$stop called" on xsim,
+  "Verilog $stop" on Verilator), finishes the core, and makes the run exit
+  1; on both backends it used to pass silently, and on Verilator the core
+  ran on. A VHDL core's `std.env.stop` and `std.env.finish` on xsim end it
+  as `$finish` does, with a note.
+- `bit` and `bit_vector` shell ports on Verilog cores (xsim and Verilator):
+  their values used to arrive as X, and outputs were deposited as values
+  `bit` does not have. A core's X or Z output reads as '0'.
+- An xsim core's `$display` text keeps what precedes its first colon
+  ("term: n=0" used to arrive as "n=0").
+- `nvcx.tcl`: scripts racing to publish one snapshot or model no longer
+  leave one inside the other, or take a stale Verilator model for fresh. A
+  Verilator core's port that nvcx cannot describe (an unpacked array, a
+  real) is an error, not an undriven shell port.
+- xsim: a missing kernel symbol, the error a new Vivado release would raise,
+  is reported instead of crashing, and a snapshot that fails to open no
+  longer crashes nvcx while it cleans up.
+- `hello` runs on a host with NVC and nvcx's other needs (`make DOCKER=0`),
+  as well as in the project's container.
+- The XPM test no longer compiles into Vivado's own `xpm` library, which
+  overwrote a writable installation's precompiled XPM and failed on a
+  read-only one.
+
 ## Version 0.3.0 - 2026-11-08
 
 - Verilator cores: `nvcx::write_shell -verilator ARGS` verilates a Verilog
