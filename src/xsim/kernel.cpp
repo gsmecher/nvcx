@@ -117,8 +117,7 @@ bool Kernel::next_event_time(uint64_t& t) const {
     if (!globalEventQueue || !*globalEventQueue)
         return false;
     const char* q = static_cast<const char*>(*globalEventQueue);
-    const char* slot =
-        *reinterpret_cast<const char* const*>(q + abi::LISTQ_HEAD);
+    const char* slot = *reinterpret_cast<const char* const*>(q + listq_head);
     if (!slot)
         return false;
     t = *reinterpret_cast<const uint64_t*>(slot + abi::TIMESLOT_TIME);
@@ -194,6 +193,25 @@ void Kernel::discover_offsets() {
                 break;
             }
         }
+
+    // ISIMK::ListQ::ListQ(), after calling EventQ's constructor, zeroes the
+    // list's head and tail with one movups %xmm0,disp32(%rbx) (0f 11 83)
+    code = static_cast<const unsigned char*>(
+        dlsym(handle_, "_ZN5ISIMK5ListQC1Ev"));
+    for (size_t i = 0; code && i + 7 <= 64; i++)
+        if (code[i] == 0x0f && code[i + 1] == 0x11 && code[i + 2] == 0x83) {
+            uint32_t d;
+            std::memcpy(&d, code + i + 3, 4);
+            if (d >= 0x80 && d < 0x400) {
+                listq_head = d;
+                break;
+            }
+        }
+    if (!listq_head)
+        throw std::runtime_error(std::format(
+            "simulator kernel {}: cannot find its event queue's time slots "
+            "(ISIMK::ListQ's layout is not one nvcx knows)",
+            path_));
 }
 
 } // namespace nvcx::xsim

@@ -92,6 +92,11 @@ class Kernel {
     // GlobalDesignProperties -> e_kernel_status_kind, found by reading the
     // kernel's own code for it (XSI has no "finished" status).
     size_t status_offset = 0;
+
+    // GlobalEventQueue (an ISIMK::ListQ) -> its list of time slots, which
+    // follows the EventQ base and so moves when EventQ grows (0xb0 through
+    // 2026.1, 0xc0 in 2026.2). Found in ListQ's constructor, which zeroes it.
+    size_t listq_head = 0;
     int status_kind() const {
         return status_offset && *globalDesignProperties
                    ? *reinterpret_cast<int32_t*>(
@@ -126,8 +131,7 @@ enum KernelStatus : int32_t {
     KS_CLOSED = 12,
 };
 
-// event queue: GlobalEventQueue -> HdlQ list head, time slot layout
-constexpr size_t LISTQ_HEAD = 0xb0;
+// event queue: time slot layout (the list head is Kernel::listq_head)
 constexpr size_t TIMESLOT_TIME = 0x0;
 constexpr size_t TIMESLOT_NEXT = 0x10;
 

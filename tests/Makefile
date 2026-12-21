@@ -16,7 +16,7 @@ test: image
 
 # All "blessed" Vivado releases, installed as <root>/<release>/Vivado (2025.1 and
 # later) or <root>/Vivado/<release>
-VIVADOES ?= 2023.2 2024.1 2025.1 2025.2 2026.1
+VIVADOES ?= 2023.2 2024.1 2025.1 2025.2 2026.1 2026.2
 test-all:
 	@fail=; for v in $(VIVADOES); do \
 		echo "=== $$v"; \

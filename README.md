@@ -16,7 +16,7 @@ If you're curious, try "hello":
     $ cd hello
     $ ls
     generate_ip.tcl  generate_shells.tcl  Makefile  README.md  tb.vhd
-    $ source /opt/xilinx/2026.1/Vivado/settings64.sh
+    $ source /opt/xilinx/2026.2/Vivado/settings64.sh
     $ make
     [...eventually...]
     ** Note: 7825ns+0: PASS: 256
@@ -97,6 +97,7 @@ Tested on a Ubuntu image against:
 - Vivado 2025.1
 - Vivado 2025.2
 - Vivado 2026.1
+- Vivado 2026.2
 
 Older versions (2022.2 and before) can't open a snapshot outside the working
 directory through XSI, and nvcx refuses them.
@@ -180,7 +181,7 @@ fs is not a multiple of the kernel's … fs tick". Elaborate the xsim snapshot a
 The test suite is Dockerized and is therefore fairly portable:
 
     $ make
-    $ source /opt/xilinx/2026.1/Vivado/settings64.sh
+    $ source /opt/xilinx/2026.2/Vivado/settings64.sh
     $ make test
     [...eventually...]
     ..................                                               [100%]
@@ -196,8 +197,8 @@ In order to test against all suitable Vivado installations, run:
 ## FAQ
 
 **Q: What versions of Vivado are supported?**
-> Vivado 2023.2, 2024.1, 2025.1, 2025.2, and 2026.1 are tested via `make
-> test-all`. Before 2023, XSI could only open a snapshot from the working
+> Vivado 2023.2, 2024.1, 2025.1, 2025.2, 2026.1 and 2026.2 are tested via
+> `make test-all`. Before 2023, XSI could only open a snapshot from the working
 > directory's xsim.dir, so those releases are refused.
 
 **Q: For XPM, should I use `nvcx` or `xpm_vhdl` (`nvc --install xpm_vhdl`)?**
